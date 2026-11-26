@@ -1,0 +1,7 @@
+{
+  "python.testing.unittestEnabled": false,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
+  "semgrep.scan.configuration": [".semgrep.yml"]
+}
