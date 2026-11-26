@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Create account · Medslot{% endblock %}
+{% block content %}
+<h1>Create your patient account</h1>
+<form method="post" class="stacked">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <p>
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}{% required_marker %}{% endif %}</label>
+      {{ field }}
+      {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    </p>
+  {% endfor %}
+  <button type="submit">Create account</button>
+</form>
+{% endblock %}

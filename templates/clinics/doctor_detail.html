@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ doctor.full_name }} · Medslot{% endblock %}
+{% block content %}
+<h1>{{ doctor.full_name }}</h1>
+<p class="muted">{{ doctor.specialty }} · {{ doctor.clinic.name }}, {{ doctor.clinic.address }}, {{ doctor.clinic.city }}</p>
+{% if doctor.bio %}<p>{{ doctor.bio|linebreaksbr }}</p>{% endif %}
+<p>Visit fee: {{ doctor.visit_price_cents|cents }}</p>
+
+<h2>Open times</h2>
+{% if slots %}
+  <ul class="slots">
+    {% for slot in slots %}
+      <li>
+        <form method="post" action="{% url 'appointments:book_slot' slot.pk %}">
+          {% csrf_token %}
+          <span>{{ slot.starts_at|date:"D M j, g:i A" }}</span>
+          {% if user.is_authenticated %}
+            {{ form.reason }}
+            <button type="submit">Book</button>
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in to book</a>
+          {% endif %}
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">No open times in the next two weeks.</p>
+{% endif %}
+{% endblock %}

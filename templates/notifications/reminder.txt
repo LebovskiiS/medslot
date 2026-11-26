@@ -1,0 +1,14 @@
+Hi {{ patient.first_name }},
+
+This is a reminder of your visit tomorrow:
+
+  {{ appointment.slot.doctor.full_name }}
+  {{ appointment.slot.doctor.clinic.name }}, {{ appointment.slot.doctor.clinic.address }}
+  {{ starts|date:"l, F j" }} at {{ starts|time:"g:i A" }}
+
+Please arrive 10 minutes early and bring your insurance card.
+
+Can't make it? Cancel here so someone else can take the slot:
+{{ cancel_url }}
+
+Medslot

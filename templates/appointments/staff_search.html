@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load schedule_tags %}
+{% block title %}Find a patient · {{ request.clinic.name }}{% endblock %}
+{% block content %}
+<h1>Find a patient</h1>
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Last name or phone" autofocus>
+  <button type="submit">Search</button>
+</form>
+{% if q %}
+  <p class="muted">{{ rows|length }} result{{ rows|length|pluralize }} for “{{ q }}”</p>
+  <table class="table">
+    <thead><tr><th>Patient</th><th>DOB</th><th>Phone</th><th>Visit</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for id, last_name, first_name, dob, phone, starts_at, status in rows %}
+      <tr class="{{ status|status_class }}">
+        <td>{{ last_name }}, {{ first_name }}</td>
+        <td>{{ dob }}</td>
+        <td>{{ phone }}</td>
+        <td>{{ starts_at }}</td>
+        <td>{{ status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

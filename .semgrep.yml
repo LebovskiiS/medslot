@@ -1,0 +1,96 @@
+# Project Semgrep rules.
+# Run locally: semgrep scan --config .semgrep.yml
+rules:
+  - id: django-raw-sql
+    languages: [python]
+    severity: HIGH
+    message: Raw SQL. Make sure user input cannot reach the query string.
+    pattern-either:
+      - pattern: $CURSOR.execute(...)
+      - pattern: $MODEL.objects.raw(...)
+      - pattern: $QS.extra(...)
+
+  - id: django-mark-safe
+    languages: [python]
+    severity: HIGH
+    message: mark_safe() turns off auto-escaping and can lead to XSS.
+    pattern: mark_safe(...)
+
+  - id: django-csrf-exempt
+    languages: [python]
+    severity: HIGH
+    message: View is exempt from CSRF protection.
+    pattern: |
+      @csrf_exempt
+      def $VIEW(...):
+          ...
+
+  - id: django-hardcoded-secret-key
+    languages: [python]
+    severity: HIGH
+    message: SECRET_KEY is hardcoded. Load it from the environment.
+    pattern-either:
+      - pattern: SECRET_KEY = "..."
+      - pattern: $F(..., SECRET_KEY="...", ...)
+
+  - id: django-debug-enabled
+    languages: [python]
+    severity: HIGH
+    message: DEBUG is on. Debug pages expose settings and stack traces.
+    pattern-either:
+      - pattern: DEBUG = True
+      - pattern: $F(..., DEBUG=True, ...)
+
+  - id: django-weak-password-hasher
+    languages: [python]
+    severity: HIGH
+    message: Weak password hasher configured.
+    pattern-either:
+      - pattern: PASSWORD_HASHERS = [..., "django.contrib.auth.hashers.MD5PasswordHasher", ...]
+      - pattern: PASSWORD_HASHERS = [..., "django.contrib.auth.hashers.SHA1PasswordHasher", ...]
+      - pattern: PASSWORD_HASHERS = [..., "django.contrib.auth.hashers.UnsaltedMD5PasswordHasher", ...]
+
+  - id: hardcoded-password
+    languages: [python]
+    severity: HIGH
+    message: Hardcoded password.
+    pattern: $F(..., password="...", ...)
+
+  - id: django-open-redirect
+    languages: [python]
+    severity: HIGH
+    message: Redirect target comes from the request. Possible open redirect.
+    patterns:
+      - pattern-inside: |
+          $URL = $REQ.GET.get(...)
+          ...
+      - pattern-either:
+          - pattern: redirect($URL)
+          - pattern: HttpResponseRedirect($URL)
+
+  - id: django-request-data-in-template
+    languages: [python]
+    severity: HIGH
+    message: Request data is passed to a template. Possible reflected XSS.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $V = $REQ.GET.get(...)
+              ...
+          - pattern-inside: |
+              $V = $REQ.GET.get(...).strip()
+              ...
+      - pattern: |
+          render($REQ, $TPL, {..., $KEY: $V, ...})
+
+  - id: subprocess-shell-true
+    languages: [python]
+    severity: HIGH
+    message: subprocess with shell=True. Possible command injection.
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+
+  - id: requests-tls-verify-disabled
+    languages: [python]
+    severity: HIGH
+    message: TLS certificate verification is disabled.
+    pattern: requests.$METHOD(..., verify=False, ...)

@@ -1,0 +1,25 @@
+:root { --fg: #1d2430; --muted: #6b7280; --accent: #0f766e; --danger: #b42318; --line: #e5e7eb; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); }
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+a { color: var(--accent); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.topbar nav { display: flex; gap: 16px; align-items: center; }
+.brand { font-weight: 700; text-decoration: none; }
+.inline { display: inline; }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
+.danger, button.link.danger { color: var(--danger); }
+.muted { color: var(--muted); }
+.flash { padding: 8px 12px; border-radius: 6px; background: #ecfdf5; }
+.flash-error { background: #fef3f2; }
+.search { display: flex; gap: 8px; margin-bottom: 16px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.is-cancelled td { color: var(--muted); text-decoration: line-through; }
+.is-missed td { color: var(--danger); }
+.patient-badge small { color: var(--muted); }
+.required { color: var(--danger); margin-left: 2px; }
+.tag { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #f3f4f6; }
+.callout { padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; }
+.slots form { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.error { color: var(--danger); display: block; font-size: 13px; }

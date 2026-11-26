@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Find a doctor · Medslot{% endblock %}
+{% block content %}
+<h1>Find a doctor</h1>
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Doctor name">
+  <select name="city">
+    <option value="">Any city</option>
+    {% for c in cities %}<option value="{{ c }}"{% if c == city %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="specialty">
+    <option value="">Any specialty</option>
+    {% for s in specialties %}<option value="{{ s.slug }}"{% if s.slug == specialty %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <button type="submit">Search</button>
+</form>
+
+{% if available_this_week %}
+<section class="callout">
+  <h2>Open this week in {{ city }}</h2>
+  <ul>
+    {% for d in available_this_week %}
+      <li><a href="{% url 'clinics:doctor_detail' d.pk %}">{{ d.full_name }}</a>, {{ d.free_slots }} open slot{{ d.free_slots|pluralize }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if q %}<p class="muted">Results for “{{ q }}”</p>{% endif %}
+<ul class="doctor-list">
+  {% for d in doctors %}
+    <li>
+      <a href="{% url 'clinics:doctor_detail' d.pk %}">{{ d.full_name }}</a>
+      <span class="muted">{{ d.specialty }} · {{ d.clinic.name }}, {{ d.clinic.city }}</span>
+      {% if not d.accepts_new_patients %}<span class="tag">Existing patients only</span>{% endif %}
+    </li>
+  {% empty %}
+    <li class="muted">No doctors match your search.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Link expired · Medslot{% endblock %}
+{% block content %}
+<h1>This link has expired</h1>
+<p>Cancel links work for three days. <a href="{% url 'accounts:login' %}">Log in</a> to manage your appointments, or call the clinic.</p>
+{% endblock %}

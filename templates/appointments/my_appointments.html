@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load schedule_tags ui %}
+{% block title %}My appointments · Medslot{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<table class="table">
+  <thead><tr><th>When</th><th>Doctor</th><th>Clinic</th><th>Status</th><th>Fee</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr class="{{ a.status|status_class }}">
+      <td>{{ a.slot.starts_at|date:"M j, Y g:i A" }}</td>
+      <td>{{ a.slot.doctor.full_name }}</td>
+      <td>{{ a.slot.doctor.clinic.name }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>{{ a.price_cents|cents }}</td>
+      <td>
+        {% if a.is_upcoming %}
+          <form method="post" action="{% url 'appointments:cancel' a.pk %}?next={{ request.path|urlencode }}">
+            {% csrf_token %}<button type="submit" class="link danger">Cancel</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="muted">No appointments yet. <a href="{% url 'clinics:doctor_search' %}">Find a doctor</a>.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

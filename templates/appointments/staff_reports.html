@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ request.clinic.name }}{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<form method="get" class="search">
+  {{ form.date_from }} – {{ form.date_to }}
+  <button type="submit">Run</button>
+  {{ form.non_field_errors }}
+</form>
+{% if summary %}
+  <p>{{ summary.total }} visits, {{ summary.no_shows }} no-shows ({% widthratio summary.rate 1 100 %}%).</p>
+{% endif %}
+{% if load %}
+  <table class="table">
+    <thead><tr><th>Doctor</th><th>Slots</th><th>Booked</th><th>Utilization</th></tr></thead>
+    <tbody>
+    {% for row in load %}
+      <tr>
+        <td>{{ row.last_name }}, {{ row.first_name }}</td>
+        <td>{{ row.total_slots }}</td>
+        <td>{{ row.booked_slots }}</td>
+        <td>{% widthratio row.utilization 1 100 %}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

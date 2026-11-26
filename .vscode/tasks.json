@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Django: run tests",
+      "type": "shell",
+      "command": "python manage.py test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Semgrep: scan",
+      "type": "shell",
+      "command": "semgrep scan --config .semgrep.yml --metrics=off",
+      "problemMatcher": []
+    }
+  ]
+}

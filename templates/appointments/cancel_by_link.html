@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cancel appointment · Medslot{% endblock %}
+{% block content %}
+{% if done or appointment.status == "cancelled" %}
+  <h1>Appointment cancelled</h1>
+  <p>Your visit with {{ appointment.slot.doctor.full_name }} on {{ appointment.slot.starts_at|date:"M j, g:i A" }} is cancelled.</p>
+{% else %}
+  <h1>Cancel this appointment?</h1>
+  <p>{{ appointment.slot.doctor.full_name }}, {{ appointment.slot.doctor.clinic.name }}<br>{{ appointment.slot.starts_at|date:"l, M j, g:i A" }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Yes, cancel it</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load schedule_tags %}
+{% block title %}Reception · {{ request.clinic.name }}{% endblock %}
+{% block content %}
+<h1>{{ request.clinic.name }}: {{ day|date:"l, M j" }}</h1>
+<p>
+  <a href="{% url 'appointments:staff_search' %}">Find a patient</a>
+  {% if request.staff_role == "manager" %} · <a href="{% url 'appointments:staff_reports' %}">Reports</a>{% endif %}
+</p>
+{% with clinics=user.memberships.all %}
+  {% if clinics|length > 1 %}
+    <div class="clinic-switch">
+      {% for m in clinics %}
+        {% if m.clinic_id != request.clinic.pk %}
+          <form method="post" action="{% url 'accounts:switch_clinic' m.clinic_id %}?next={{ request.path|urlencode }}" class="inline">
+            {% csrf_token %}<button type="submit" class="link">Switch to {{ m.clinic.name }}</button>
+          </form>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+<table class="table">
+  <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr class="{{ a.status|status_class }}">
+      <td>{{ a.slot.starts_at|time:"g:i A" }}</td>
+      <td>{% patient_badge a %}</td>
+      <td>{{ a.slot.doctor.full_name }}</td>
+      <td>{{ a.reason }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>
+        {% if a.status == "booked" %}
+          <form method="post" action="{% url 'appointments:mark_status' a.pk %}" class="inline">
+            {% csrf_token %}
+            <button name="status" value="completed">Seen</button>
+            <button name="status" value="no_show" class="danger">No-show</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="muted">No appointments today.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
